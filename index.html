@@ -344,6 +344,13 @@
     code: "entry.1970841143",
     note: "entry.978836156"
   };
+  /* 폼 자체가 제출할 때 보내는 숨은 값 — 구글 계정에 로그인한 응답자도 기록되게 합니다 */
+  var FORM_HIDDEN = [
+    ["fvv", "1"],
+    ["partialResponse", '[null,null,"-6693593917988742874"]'],
+    ["pageHistory", "0"],
+    ["fbzx", "-6693593917988742874"]
+  ];
 
   /* ── 회차 정의 ─────────────────────────────────────── */
   var ROUNDS = [
@@ -596,6 +603,7 @@
       add(ENTRY.email, payload.email);
       add(ENTRY.code, payload.code);
       if (payload.note) add(ENTRY.note, payload.note);
+      FORM_HIDDEN.forEach(function (kv) { add(kv[0], kv[1]); });
       document.body.appendChild(f);
 
       var settled = false;
