@@ -582,14 +582,22 @@
     postToForm(payload).then(function (ok) { done(ok); });
   });
 
-  /* 구글 폼으로 실제 전송 (숨은 iframe 대상 폼 POST — 브라우저가 폼과 똑같이 보냅니다) */
+  /* 구글 폼으로 실제 전송 — 폼 자체처럼 창을 하나 열어 그 창으로 제출합니다 (iframe은 구글이 받지 않는 경우가 있어 창을 씁니다) */
   function postToForm(payload) {
     return new Promise(function (resolve) {
       var sink = $("kdtosink");
+      var win = null;
+      try {
+        win = window.open("", "kdto_checkin_sink", "width=430,height=560,menubar=no,toolbar=no,location=yes,status=no,resizable=yes,scrollbars=yes");
+      } catch (e) { win = null; }
+      if (win) {
+        try { win.document.write("<!doctype html><meta charset='utf-8'><title>출석 전송 중</title><body style='margin:0;background:#0A2540;color:#E8C57A;font-family:sans-serif;display:grid;place-items:center;height:100vh;font-size:14px'>출석을 보내는 중입니다…</body>"); } catch (e) {}
+      }
+
       var f = document.createElement("form");
       f.method = "POST";
       f.action = FORM_ENDPOINT;
-      f.target = "kdtosink";
+      f.target = win ? "kdto_checkin_sink" : "kdtosink";
       f.acceptCharset = "UTF-8";
       f.style.display = "none";
       function add(n, v) {
@@ -615,7 +623,7 @@
         }, 4000);
         resolve(ok);
       }
-      if (sink) {
+      if (!win && sink) {
         sink.addEventListener("load", function () {
           setTimeout(function () { finish(true); }, 250);
         }, { once: true });
@@ -626,7 +634,11 @@
         finish(false);
         return;
       }
-      setTimeout(function () { finish(true); }, 5000);
+      /* 확인 창은 잠시 뒤 스스로 닫습니다 */
+      setTimeout(function () {
+        try { if (win && !win.closed) win.close(); } catch (e) {}
+        finish(true);
+      }, win ? 4200 : 5000);
     });
   }
 
