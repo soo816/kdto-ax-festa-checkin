@@ -418,6 +418,12 @@
 
   var ROUND = pickRound();
   var state = loadState();
+  /* 리허설용: ?reset=1 로 이 브라우저의 스탬프 기록을 지웁니다 */
+  if (params.get("reset") === "1") {
+    try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+    state = { stamped: [], badges: {} };
+    try { history.replaceState(null, "", location.pathname); } catch (e) {}
+  }
   var passed = !ROUND.quiz;      /* 퀴즈 없는 회차는 코드 입력이 곧 인증 */
   var submitted = false;
 
