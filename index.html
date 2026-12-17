@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A2540">
+<title>KDTO AX 페스타 · 오늘의 출석 체크</title>
+<meta name="description" content="KDTO AX 페스타 3일 릴레이 스탬프 여권. 오늘 회차 출석을 남기고 스탬프를 받아 가세요.">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  :root{
+    --navy:#0A2540;
+    --navy-2:#0E2E4E;
+    --ink:#081A2C;
+    --gold:#E8C57A;
+    --gold-2:#C9A45C;
+    --mint:#65E0C2;
+    --paper:#F4F1E8;
+    --text:#EAF1F8;
+    --muted:#9FB3C8;
+    --line:rgba(255,255,255,.10);
+    --card:rgba(255,255,255,.045);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(1200px 600px at 12% -10%, #123a5c 0%, rgba(18,58,92,0) 60%),
+      radial-gradient(900px 500px at 100% 0%, #0d3b4a 0%, rgba(13,59,74,0) 55%),
+      linear-gradient(180deg,#0A2540 0%, #08192b 100%);
+    background-color:var(--navy);
+    color:var(--text);
+    font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    font-size:16px;line-height:1.55;
+    letter-spacing:-.01em;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+    padding:22px 16px calc(34px + env(safe-area-inset-bottom));
+  }
+  .app{max-width:520px;margin:0 auto}
+  .label{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);font-weight:700}
+
+  /* ── header ── */
+  .hero{text-align:center;padding:6px 4px 20px}
+  .crest{
+    width:56px;height:56px;margin:0 auto 12px;border-radius:16px;
+    display:grid;place-items:center;
+    background:linear-gradient(160deg,#133a5e,#0a2540);
+    border:1px solid rgba(232,197,122,.38);
+    box-shadow:0 10px 26px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.06);
+  }
+  .crest svg{width:28px;height:28px}
+  h1{margin:0;font-size:27px;line-height:1.25;font-weight:800;letter-spacing:-.03em}
+  .hero p{margin:8px 0 0;color:var(--muted);font-size:14px}
+  .roundchip{
+    display:inline-flex;align-items:center;gap:8px;margin-top:16px;
+    padding:9px 15px;border-radius:999px;font-size:13px;font-weight:600;
+    color:#0A2540;background:linear-gradient(180deg,var(--gold) 0%, var(--gold-2) 100%);
+    box-shadow:0 8px 20px rgba(201,164,92,.22);
+  }
+  .roundchip .dot{width:6px;height:6px;border-radius:50%;background:#0A2540;opacity:.55}
+
+  /* ── cards ── */
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:20px 18px;
+    margin-bottom:16px;
+    backdrop-filter:blur(6px);
+  }
+  .card h2{margin:0 0 4px;font-size:17px;font-weight:750;letter-spacing:-.02em}
+  .card .sub{margin:0 0 16px;color:var(--muted);font-size:13px}
+
+  /* ── passport ── */
+  .passport{position:relative;overflow:hidden}
+  .passport::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(360px 180px at 88% -30%, rgba(101,224,194,.10), transparent 70%);
+  }
+  .counter{float:right;font-size:12px;font-weight:700;color:var(--mint);margin-top:2px}
+  .stamps{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;position:relative;z-index:1}
+  .stamp-slot{
+    position:relative;border-radius:15px;padding:12px 8px 11px;text-align:center;
+    background:rgba(255,255,255,.035);
+    border:1px dashed rgba(255,255,255,.16);
+    min-height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  }
+  .stamp-slot .d{font-size:11px;color:var(--muted);letter-spacing:.02em}
+  .stamp-slot .t{font-size:12px;font-weight:700;line-height:1.3;color:#DCE8F3}
+  .stamp-slot .ring{
+    width:36px;height:36px;border-radius:50%;border:1px dashed rgba(232,197,122,.5);
+    display:grid;place-items:center;margin-bottom:2px;color:var(--gold);font-size:13px;font-weight:800;
+  }
+  .stamp-slot.today{
+    background:linear-gradient(180deg, rgba(232,197,122,.15), rgba(232,197,122,.05));
+    border:1px solid rgba(232,197,122,.55);
+    box-shadow:0 0 0 1px rgba(232,197,122,.14), 0 10px 24px rgba(0,0,0,.25);
+  }
+  .stamp-slot.today .ring{border-color:var(--gold);color:var(--gold)}
+  .stamp-slot .todaytag{
+    position:absolute;top:-9px;left:50%;transform:translateX(-50%);
+    font-size:10px;font-weight:800;letter-spacing:.08em;color:#0A2540;
+    background:var(--gold);border-radius:999px;padding:2px 8px;white-space:nowrap;
+  }
+  .stamp-slot.stamped{background:rgba(101,224,194,.07);border:1px solid rgba(101,224,194,.34)}
+  .stamp-mark{
+    position:absolute;inset:6px;border-radius:12px;
+    display:grid;place-items:center;
+    background:radial-gradient(circle at 50% 45%, rgba(101,224,194,.22), rgba(101,224,194,.04) 70%);
+    border:2px solid rgba(101,224,194,.75);
+    color:var(--mint);font-weight:900;font-size:12.5px;letter-spacing:.06em;
+    transform:rotate(-7deg);
+    animation:stampSlam .62s cubic-bezier(.18,1.6,.4,1) both;
+  }
+  .stamp-mark span{display:block;font-size:16px;line-height:1.1}
+  @keyframes stampSlam{
+    0%{transform:scale(2.6) rotate(-22deg);opacity:0;filter:blur(3px)}
+    55%{transform:scale(.94) rotate(-7deg);opacity:1;filter:blur(0)}
+    72%{transform:scale(1.06) rotate(-6deg)}
+    100%{transform:scale(1) rotate(-7deg);opacity:1}
+  }
+  .shockwave{
+    position:absolute;left:50%;top:50%;width:10px;height:10px;border-radius:50%;
+    transform:translate(-50%,-50%);border:2px solid rgba(101,224,194,.9);
+    animation:wave .6s ease-out forwards;pointer-events:none;
+  }
+  @keyframes wave{to{width:260px;height:260px;opacity:0;border-width:1px}}
+  .passport .foot{
+    margin:14px 0 0;font-size:12.5px;color:var(--muted);display:flex;gap:7px;align-items:flex-start;
+    position:relative;z-index:1;
+  }
+  .passport .foot b{color:var(--gold);font-weight:700}
+
+  /* ── form ── */
+  .field{margin-bottom:15px}
+  .field:last-of-type{margin-bottom:0}
+  .field label{display:block;font-size:13px;font-weight:700;margin-bottom:6px;color:#DCE8F3}
+  .field label .req{color:var(--gold);font-size:11px;font-weight:700;margin-left:4px}
+  .field .hint{display:block;font-size:11.5px;color:var(--muted);font-weight:400;margin-top:4px}
+  input[type=text],input[type=email],textarea{
+    width:100%;padding:13px 14px;border-radius:12px;
+    background:rgba(4,18,32,.55);
+    border:1px solid rgba(255,255,255,.14);
+    color:var(--text);font-family:inherit;font-size:15.5px;
+    outline:none;transition:border-color .15s, box-shadow .15s;
+  }
+  textarea{resize:vertical;min-height:64px;line-height:1.5}
+  input::placeholder,textarea::placeholder{color:#5F7690}
+  input:focus,textarea:focus{border-color:rgba(232,197,122,.7);box-shadow:0 0 0 3px rgba(232,197,122,.12)}
+  input.bad{border-color:rgba(255,120,120,.6)}
+
+  .quizbox{
+    border-radius:16px;padding:15px 14px;margin:2px 0 15px;
+    background:linear-gradient(180deg, rgba(101,224,194,.08), rgba(101,224,194,.02));
+    border:1px solid rgba(101,224,194,.24);
+  }
+  .quizbox .qhead{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+  .quizbox .qhead .badge{
+    font-size:10px;font-weight:800;letter-spacing:.1em;color:#06251F;
+    background:var(--mint);border-radius:6px;padding:3px 7px;
+  }
+  .quizbox .qhead .qtitle{font-size:13.5px;font-weight:750}
+  .qtext{margin:0 0 12px;font-size:14.5px;font-weight:600;line-height:1.45}
+  .opts{display:grid;gap:8px}
+  .opt{
+    display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+    padding:11px 13px;border-radius:11px;cursor:pointer;
+    background:rgba(4,18,32,.45);border:1px solid rgba(255,255,255,.12);
+    color:var(--text);font-family:inherit;font-size:14.5px;font-weight:600;
+    transition:background .15s,border-color .15s,transform .08s;
+  }
+  .opt:active{transform:scale(.99)}
+  .opt .k{
+    width:22px;height:22px;flex:0 0 22px;border-radius:50%;
+    border:1px solid rgba(255,255,255,.3);display:grid;place-items:center;
+    font-size:11.5px;font-weight:800;color:var(--muted);
+  }
+  .opt.sel{border-color:rgba(232,197,122,.65);background:rgba(232,197,122,.10)}
+  .opt.sel .k{background:var(--gold);border-color:var(--gold);color:#0A2540}
+  .opt.ok{border-color:rgba(101,224,194,.85);background:rgba(101,224,194,.16)}
+  .opt.ok .k{background:var(--mint);border-color:var(--mint);color:#06251F}
+  .opt.no{border-color:rgba(255,120,120,.6);background:rgba(255,120,120,.10)}
+  .opt.no .k{background:rgba(255,120,120,.85);border-color:rgba(255,120,120,.85);color:#2A0C0C}
+  .qmsg{margin:10px 0 0;font-size:12.5px;line-height:1.5;color:var(--muted);display:none}
+  .qmsg.show{display:block}
+  .qmsg.good{color:var(--mint)}
+  .qmsg.warn{color:#FFC9A8}
+
+  .codemode .qnote{
+    margin:0 0 12px;font-size:12.5px;color:var(--muted);line-height:1.55;
+  }
+  .hidden{display:none !important}
+
+  .submit{
+    width:100%;margin-top:18px;padding:16px 18px;border:0;border-radius:14px;
+    font-family:inherit;font-size:16.5px;font-weight:800;letter-spacing:-.01em;
+    color:#0A2540;cursor:pointer;
+    background:linear-gradient(180deg,#F0D495 0%, var(--gold) 45%, var(--gold-2) 100%);
+    box-shadow:0 12px 26px rgba(201,164,92,.22), inset 0 1px 0 rgba(255,255,255,.5);
+    transition:transform .1s, box-shadow .15s, filter .15s;
+  }
+  .submit:active{transform:translateY(1px) scale(.995)}
+  .submit:disabled{
+    cursor:not-allowed;filter:saturate(.15) brightness(.72);
+    box-shadow:none;color:rgba(10,37,64,.65);
+  }
+  .gate{min-height:18px;margin:10px 0 0;font-size:12px;color:var(--muted);text-align:center;line-height:1.5}
+  .gate.ready{color:var(--mint)}
+  .tiny{font-size:11.5px;color:#7C93A8;text-align:center;margin:12px 0 0;line-height:1.5}
+
+  /* ── result ── */
+  .result{text-align:center;padding-top:24px;animation:rise .5s ease-out both}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .result .done{
+    display:inline-flex;align-items:center;gap:7px;padding:6px 13px;border-radius:999px;
+    background:rgba(101,224,194,.14);border:1px solid rgba(101,224,194,.4);
+    color:var(--mint);font-size:12px;font-weight:800;letter-spacing:.02em;margin-bottom:14px;
+  }
+  .result h2{font-size:21px;margin:0 0 6px;letter-spacing:-.03em}
+  .result .who{color:var(--muted);font-size:13.5px;margin:0 0 18px}
+  .badgewrap{border-radius:18px;overflow:hidden;box-shadow:0 18px 44px rgba(0,0,0,.45);line-height:0}
+  .badgewrap svg{width:100%;height:auto;display:block}
+  .result .tip{
+    margin:16px 0 0;font-size:12.5px;color:#B9CBDC;line-height:1.6;
+    background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:12px 13px;text-align:left;
+  }
+  .result .tip b{color:var(--gold)}
+  .again{
+    margin-top:14px;background:none;border:1px solid rgba(255,255,255,.16);color:var(--muted);
+    font-family:inherit;font-size:12.5px;padding:9px 14px;border-radius:999px;cursor:pointer;
+  }
+
+  footer{
+    text-align:center;padding:8px 10px 0;color:#7C93A8;font-size:11.5px;line-height:1.6;
+  }
+  footer .rule{width:34px;height:1px;background:rgba(232,197,122,.35);margin:0 auto 12px}
+
+  #confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+
+  @media (min-width:640px){
+    body{padding:40px 20px 56px}
+    .app{max-width:480px}
+    .card{padding:24px 22px;border-radius:22px}
+    h1{font-size:30px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation-duration:.001s !important;transition:none !important}
+  }
+</style>
+</head>
+<body>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<main class="app">
+
+  <header class="hero">
+    <div class="crest" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none">
+        <path d="M12 2.6 14.9 9l6.9.6-5.2 4.6 1.5 6.8L12 17.5 5.9 21l1.5-6.8L2.2 9.6 9.1 9 12 2.6Z" fill="#E8C57A" fill-opacity=".92"/>
+      </svg>
+    </div>
+    <div class="label">KDTO AX FESTA</div>
+    <h1>오늘의 출석 체크</h1>
+    <p>스탬프를 찍고, 세 번의 저녁을 완주하세요.</p>
+    <div class="roundchip" id="roundchip"><span class="dot"></span><span id="chipText">1회차 · 12월 17일(목)</span></div>
+  </header>
+
+  <section class="card passport" aria-labelledby="ppTitle">
+    <span class="counter" id="counter">0 / 3</span>
+    <h2 id="ppTitle">3일 릴레이 스탬프 여권</h2>
+    <p class="sub">회차마다 한 칸씩. 오늘 찍는 도장이 첫 칸입니다.</p>
+    <div class="stamps" id="stamps"></div>
+    <p class="foot"><b>꿀팁</b><span>같은 폰으로 세 번 들어오면 스탬프가 그대로 쌓입니다.</span></p>
+  </section>
+
+  <form class="card" id="attendance" novalidate>
+    <h2>출석 정보</h2>
+    <p class="sub">신청하실 때 적으신 이름과 이메일로 남겨 주세요.</p>
+
+    <div class="field">
+      <label for="name">이름<span class="req">필수</span></label>
+      <input type="text" id="name" name="name" autocomplete="name" placeholder="홍길동" enterkeyhint="next">
+    </div>
+
+    <div class="field">
+      <label for="email">신청 이메일<span class="req">필수</span></label>
+      <input type="email" id="email" name="email" autocomplete="email" inputmode="email" placeholder="name@example.com" enterkeyhint="next">
+      <span class="hint">신청서와 다른 주소면 완주 확인이 어려울 수 있습니다.</span>
+    </div>
+
+    <div class="quizbox" id="quizbox">
+      <div class="qhead"><span class="badge">퀴즈</span><span class="qtitle" id="qtitle">오늘의 한 문제</span></div>
+      <p class="qtext" id="qtext"></p>
+      <div class="opts" id="opts" role="group" aria-label="퀴즈 보기"></div>
+      <p class="qmsg" id="qmsg"></p>
+    </div>
+
+    <div class="quizbox codemode hidden" id="codebox">
+      <div class="qhead"><span class="badge">코드</span><span class="qtitle">오늘의 출석 코드</span></div>
+      <p class="qnote">강의 마지막에 화면으로 안내한 단어를 적어 주세요. 띄어쓰기 없이 그대로 적으시면 됩니다.</p>
+      <input type="text" id="code" name="code" placeholder="출석 코드" autocomplete="off" enterkeyhint="done">
+      <p class="qmsg" id="codemsg"></p>
+    </div>
+
+    <div class="field">
+      <label for="note">오늘 강의에서 바로 써 보실 한 가지</label>
+      <textarea id="note" name="note" rows="2" placeholder="한 줄이면 충분합니다."></textarea>
+      <span class="hint">선택 사항입니다. 다음 회차 준비에 참고하겠습니다.</span>
+    </div>
+
+    <button type="submit" class="submit" id="submitBtn" disabled>출석 도장 찍기</button>
+    <p class="gate" id="gate">이름과 이메일을 적고 퀴즈를 맞히면 버튼이 열립니다.</p>
+  </form>
+
+  <section class="card result hidden" id="result" aria-live="polite">
+    <div class="done">✓ 출석 완료</div>
+    <h2 id="resultTitle">도장을 찍었습니다</h2>
+    <p class="who" id="resultWho"></p>
+    <div class="badgewrap" id="badgewrap"></div>
+    <p class="tip"><b>인증샷</b> — 이 화면을 캡처해 단톡방에 올리면 오늘의 출석 인증이 끝납니다. 위 스탬프 여권과 배지가 함께 보이면 더 좋습니다.</p>
+    <button type="button" class="again" id="againBtn">여권 다시 보기</button>
+  </section>
+
+  <footer>
+    <div class="rule"></div>
+    KDTO AX 페스타 · 3회 완주 시 AI 실무 파이프라인 가이드 증정
+  </footer>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ── 연결 정보 (구글 폼) ─────────────────────────────── */
+  var FORM_ID = "1Qd6LDdXK2sDWTQl78FT_y0mtJjAGwzOlovyZbJlO_Oo";
+  var FORM_ENDPOINT = "https://docs.google.com/forms/d/e/" + FORM_ID + "/formResponse";
+  var FORM_VIEW = "https://docs.google.com/forms/d/e/1FAIpQLSfF8MB9l-H6IP9sKHpYW6_Ot3QXtxK1Kt6cRaKD-uaHQ_761g/viewform";
+  var ENTRY = {
+    name: "entry.1980898786",
+    email: "entry.1057464641",
+    code: "entry.1970841143",
+    note: "entry.978836156"
+  };
+
+  /* ── 회차 정의 ─────────────────────────────────────── */
+  var ROUNDS = [
+    { n: 1, date: "2026-12-17", day: "12/17 (목)", title: "내 첫 소개 페이지", full: "말로 만드는 내 첫 소개 페이지",
+      quiz: {
+        q: "오늘 내 첫 소개 페이지를 말로 만들고, 무료로 바로 띄운 배포 서비스는?",
+        opts: ["Netlify", "엑셀", "포토샵"],
+        answer: 0,
+        code: "1회차-Netlify(퀴즈통과)",
+        hint: "오늘 라이브에서 내 페이지가 인터넷 주소로 열린 그 순간을 떠올려 보세요. 파일을 올리면 바로 주소를 만들어 주는 서비스였습니다."
+      }
+    },
+    { n: 2, date: "2026-12-21", day: "12/21 (월)", title: "AI 콘텐츠", full: "AI 콘텐츠, 내 손으로 만들기",
+      quiz: null },
+    { n: 3, date: "2026-12-23", day: "12/23 (수)", title: "내 업무 AI 비서", full: "내 업무 AI 비서 만들기",
+      quiz: null }
+  ];
+
+  var BADGES = [
+    { key: "runner", emoji: "🚀", title: "오늘 밤 바로 배포하는 실행가", line: "설명만 듣고 끝내지 않고, 주소 하나를 남겼습니다.", tag: "SHIP IT" },
+    { key: "asker", emoji: "🧭", title: "질문이 곧 설계도인 탐험가", line: "무엇을 물어야 할지 아는 사람이 결국 빨리 만듭니다.", tag: "ASK WELL" },
+    { key: "maker", emoji: "🪄", title: "한 줄을 화면으로 바꾸는 번역가", line: "말이 결과물이 되는 순간을 오늘 직접 확인했습니다.", tag: "MAKE IT" },
+    { key: "starter", emoji: "🛠", title: "첫 삽을 뜬 빌더", line: "시작한 사람만 두 번째 저녁을 맞습니다.", tag: "START" }
+  ];
+
+  var STORE_KEY = "kdto_ax_festa_v1";
+
+  /* ── 유틸 ──────────────────────────────────────────── */
+  function $(id) { return document.getElementById(id); }
+  function todayMidnight() {
+    var d = new Date(); d.setHours(0, 0, 0, 0); return d;
+  }
+  function roundDate(r) {
+    var p = r.date.split("-");
+    return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+  }
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return { stamped: [], badges: {} };
+      var s = JSON.parse(raw);
+      return { stamped: Array.isArray(s.stamped) ? s.stamped : [], badges: s.badges || {} };
+    } catch (e) { return { stamped: [], badges: {} }; }
+  }
+  function saveState(s) {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(s)); } catch (e) {}
+  }
+
+  var params = new URLSearchParams(location.search);
+  var forceRound = Number(params.get("round"));
+  var codeMode = params.get("mode") === "code";
+  var previewDone = params.get("preview") === "done";
+
+  function pickRound() {
+    if (forceRound >= 1 && forceRound <= ROUNDS.length) return ROUNDS[forceRound - 1];
+    var t = todayMidnight().getTime();
+    var best = ROUNDS[0], bestD = Infinity;
+    for (var i = 0; i < ROUNDS.length; i++) {
+      var d = Math.abs(roundDate(ROUNDS[i]).getTime() - t) / 86400000;
+      if (d < bestD) { bestD = d; best = ROUNDS[i]; }
+    }
+    return best;
+  }
+
+  var ROUND = pickRound();
+  var state = loadState();
+  var passed = !ROUND.quiz;      /* 퀴즈 없는 회차는 코드 입력이 곧 인증 */
+  var submitted = false;
+
+  /* ── 헤더 · 여권 그리기 ─────────────────────────────── */
+  $("chipText").textContent = ROUND.n + "회차 · " + ROUND.day.replace("(", "").replace(")", "") + " · " + ROUND.full;
+
+  function renderPassport(justStamped) {
+    var wrap = $("stamps");
+    wrap.innerHTML = "";
+    var count = 0;
+    ROUNDS.forEach(function (r) {
+      var isToday = r.n === ROUND.n;
+      var stamped = state.stamped.indexOf(r.n) !== -1;
+      if (stamped) count++;
+      var el = document.createElement("div");
+      el.className = "stamp-slot" + (isToday ? " today" : "") + (stamped ? " stamped" : "");
+      el.innerHTML =
+        (isToday ? '<span class="todaytag">오늘</span>' : "") +
+        '<div class="ring">' + r.n + "</div>" +
+        '<div class="t">' + r.title + "</div>" +
+        '<div class="d">' + r.day + "</div>";
+      if (stamped) {
+        var mark = document.createElement("div");
+        mark.className = "stamp-mark";
+        mark.innerHTML = "<div><span>✓</span>완료</div>";
+        if (justStamped === r.n) {
+          var wave = document.createElement("div");
+          wave.className = "shockwave";
+          el.appendChild(wave);
+        }
+        el.appendChild(mark);
+      }
+      wrap.appendChild(el);
+    });
+    $("counter").textContent = count + " / 3";
+  }
+
+  /* ── 퀴즈 / 코드 모드 ──────────────────────────────── */
+  var useQuiz = !codeMode && !!ROUND.quiz;
+  var codeInput = $("code"), codeMsg = $("codemsg");
+
+  if (useQuiz) {
+    $("codebox").classList.add("hidden");
+    $("qtext").textContent = ROUND.quiz.q;
+    var opts = $("opts");
+    ROUND.quiz.opts.forEach(function (label, i) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "opt";
+      b.setAttribute("data-i", String(i));
+      b.innerHTML = '<span class="k">' + "ABC".charAt(i) + "</span><span>" + label + "</span>";
+      b.addEventListener("click", function () { chooseOption(i); });
+      opts.appendChild(b);
+    });
+  } else {
+    $("quizbox").classList.add("hidden");
+    $("codebox").classList.remove("hidden");
+    if (!ROUND.quiz) {
+      $("codebox").querySelector(".qnote").textContent =
+        "이번 회차는 강의 마지막에 안내한 출석 코드를 적어 주세요. 띄어쓰기 없이 그대로 적으시면 됩니다.";
+    }
+  }
+
+  function chooseOption(i) {
+    var nodes = $("opts").querySelectorAll(".opt");
+    var msg = $("qmsg");
+    nodes.forEach(function (n) { n.classList.remove("ok", "no", "sel"); });
+    if (i === ROUND.quiz.answer) {
+      nodes[i].classList.add("ok");
+      passed = true;
+      msg.className = "qmsg show good";
+      msg.textContent = "정답입니다. 이제 도장을 찍으실 수 있습니다.";
+      if (navigator.vibrate) { navigator.vibrate(18); }
+    } else {
+      nodes[i].classList.add("no");
+      passed = false;
+      msg.className = "qmsg show warn";
+      msg.textContent = "조금만 더! " + ROUND.quiz.hint;
+    }
+    updateGate();
+  }
+
+  if (!useQuiz) {
+    codeInput.addEventListener("input", function () {
+      var v = codeInput.value.trim();
+      passed = v.length >= 2;
+      codeMsg.className = "qmsg show" + (passed ? " good" : "");
+      codeMsg.textContent = passed ? "" : "코드를 두 글자 이상 적어 주세요.";
+      codeInput.classList.toggle("bad", v.length > 0 && !passed);
+      updateGate();
+    });
+  }
+
+  /* ── 게이트 ───────────────────────────────────────── */
+  var nameInput = $("name"), emailInput = $("email"), noteInput = $("note");
+  var btn = $("submitBtn"), gate = $("gate");
+
+  function emailOk(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); }
+
+  function updateGate() {
+    var nameOk = nameInput.value.trim().length >= 1;
+    var mailOk = emailOk(emailInput.value.trim());
+    var ready = nameOk && mailOk && passed && !submitted;
+    btn.disabled = !ready;
+    gate.classList.toggle("ready", ready);
+    if (submitted) {
+      gate.textContent = "";
+    } else if (ready) {
+      gate.textContent = "준비되었습니다. 도장을 찍어 주세요.";
+    } else if (!nameOk && !mailOk) {
+      gate.textContent = "이름과 이메일을 적고 " + (useQuiz ? "퀴즈를 맞히면" : "출석 코드를 적으면") + " 버튼이 열립니다.";
+    } else if (!nameOk) {
+      gate.textContent = "이름을 적어 주세요.";
+    } else if (!mailOk) {
+      gate.textContent = "이메일 주소를 확인해 주세요.";
+    } else {
+      gate.textContent = useQuiz ? "퀴즈를 맞히면 버튼이 열립니다." : "출석 코드를 적으면 버튼이 열립니다.";
+    }
+  }
+  [nameInput, emailInput].forEach(function (el) {
+    el.addEventListener("input", function () {
+      el.classList.toggle("bad", el === emailInput && el.value.trim() !== "" && !emailOk(el.value.trim()));
+      updateGate();
+    });
+  });
+
+  /* ── 제출 ─────────────────────────────────────────── */
+  var formEl = $("attendance");
+
+  function codeValue() {
+    if (useQuiz) return ROUND.quiz.code;
+    var v = codeInput.value.trim().replace(/\s+/g, " ");
+    var prefix = ROUND.n + "회차-";
+    return v.indexOf(prefix) === 0 ? v : prefix + v;
+  }
+
+  formEl.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    if (submitted || btn.disabled) return;
+
+    var payload = {
+      name: nameInput.value.trim(),
+      email: emailInput.value.trim(),
+      code: codeValue(),
+      note: noteInput.value.trim()
+    };
+
+    submitted = true;
+    btn.disabled = true;
+    btn.textContent = "도장 찍는 중…";
+    gate.textContent = "";
+
+    var body = new FormData();
+    body.append(ENTRY.name, payload.name);
+    body.append(ENTRY.email, payload.email);
+    body.append(ENTRY.code, payload.code);
+    if (payload.note) body.append(ENTRY.note, payload.note);
+
+    var done = function (ok) {
+      state.stamped = state.stamped.filter(function (v) { return v !== ROUND.n; });
+      state.stamped.push(ROUND.n);
+      var badge = BADGES[Math.floor(Math.random() * BADGES.length)];
+      state.badges[ROUND.n] = badge.key;
+      saveState(state);
+      renderPassport(ROUND.n);
+      showResult(payload.name, badge, ok);
+    };
+
+    fetch(FORM_ENDPOINT, { method: "POST", mode: "no-cors", body: body })
+      .then(function () { done(true); })
+      .catch(function () { done(false); });
+  });
+
+  /* ── 결과 ─────────────────────────────────────────── */
+  function showResult(name, badge, ok) {
+    formEl.classList.add("hidden");
+    $("result").classList.remove("hidden");
+    $("resultTitle").textContent = ROUND.n + "회차 도장을 찍었습니다";
+    $("resultWho").textContent = name + "님 · " + ROUND.full;
+    $("badgewrap").innerHTML = badgeSVG(badge, name);
+    $("result").scrollIntoView({ behavior: "smooth", block: "start" });
+    if (ok) celebrate();
+    btn.textContent = "출석 도장 찍기";
+    if (!ok) {
+      $("resultTitle").textContent = "전송을 확인하지 못했습니다";
+      $("resultWho").innerHTML = "네트워크가 불안정했을 수 있습니다. 아래 링크로 한 번 더 남겨 주세요.<br><a href=\"" +
+        FORM_VIEW + "\" target=\"_blank\" rel=\"noopener\" style=\"color:#E8C57A\">출석 폼 직접 열기</a>";
+    }
+  }
+
+  $("againBtn").addEventListener("click", function () {
+    $("result").classList.add("hidden");
+    formEl.classList.remove("hidden");
+    $("attendance").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
+  function badgeSVG(b, name) {
+    var initial = (name || "").trim().charAt(0);
+    return '<svg viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + b.title + '">' +
+      '<defs>' +
+      '<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0" stop-color="#0E2E4E"/><stop offset="1" stop-color="#08192B"/></linearGradient>' +
+      '<linearGradient id="gd" x1="0" y1="0" x2="1" y2="0">' +
+      '<stop offset="0" stop-color="#F0D495"/><stop offset="1" stop-color="#C9A45C"/></linearGradient>' +
+      '<radialGradient id="glow" cx="82%" cy="8%" r="62%">' +
+      '<stop offset="0" stop-color="#65E0C2" stop-opacity=".26"/><stop offset="1" stop-color="#65E0C2" stop-opacity="0"/></radialGradient>' +
+      '</defs>' +
+      '<rect width="640" height="400" fill="url(#bg)"/>' +
+      '<rect width="640" height="400" fill="url(#glow)"/>' +
+      '<rect x="14" y="14" width="612" height="372" rx="24" fill="none" stroke="#E8C57A" stroke-opacity=".45" stroke-width="1.5"/>' +
+      '<text x="48" y="66" fill="#E8C57A" font-family="Pretendard,sans-serif" font-size="14" font-weight="700" letter-spacing="5">KDTO AX FESTA</text>' +
+      '<text x="48" y="92" fill="#7C93A8" font-family="Pretendard,sans-serif" font-size="12" letter-spacing="2">' + ROUND.n + '회차 · ' + ROUND.day + '</text>' +
+      '<circle cx="520" cy="86" r="46" fill="none" stroke="#65E0C2" stroke-opacity=".55" stroke-width="1.5"/>' +
+      '<circle cx="520" cy="86" r="46" fill="#65E0C2" fill-opacity=".06"/>' +
+      '<text x="520" y="100" text-anchor="middle" font-size="38">' + b.emoji + '</text>' +
+      '<text x="48" y="196" fill="#F4F1E8" font-family="Pretendard,sans-serif" font-size="30" font-weight="800">' +
+      escapeXML(b.title) + '</text>' +
+      '<text x="48" y="232" fill="#9FB3C8" font-family="Pretendard,sans-serif" font-size="15">' +
+      escapeXML(b.line) + '</text>' +
+      '<rect x="48" y="268" width="122" height="30" rx="15" fill="none" stroke="#E8C57A" stroke-opacity=".7"/>' +
+      '<text x="109" y="288" text-anchor="middle" fill="#E8C57A" font-family="Pretendard,sans-serif" font-size="11" font-weight="700" letter-spacing="2">' + b.tag + '</text>' +
+      '<rect x="182" y="268" width="150" height="30" rx="15" fill="none" stroke="#65E0C2" stroke-opacity=".6"/>' +
+      '<text x="257" y="288" text-anchor="middle" fill="#65E0C2" font-family="Pretendard,sans-serif" font-size="11" font-weight="700">AX BUILDER</text>' +
+      '<line x1="48" y1="330" x2="592" y2="330" stroke="#FFFFFF" stroke-opacity=".10"/>' +
+      '<text x="48" y="358" fill="#F4F1E8" font-family="Pretendard,sans-serif" font-size="15" font-weight="700">' +
+      escapeXML(initial ? initial + "님" : "") + '</text>' +
+      '<text x="592" y="358" text-anchor="end" fill="#7C93A8" font-family="Pretendard,sans-serif" font-size="12">3회 완주 시 실무 파이프라인 가이드 증정</text>' +
+      '</svg>';
+  }
+  function escapeXML(s) {
+    return String(s).replace(/[<>&"']/g, function (c) {
+      return ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&apos;" })[c];
+    });
+  }
+
+  /* ── 컨페티 ───────────────────────────────────────── */
+  var cvs = $("confetti"), ctx = cvs.getContext("2d"), parts = [], raf = null;
+
+  function resizeCanvas() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cvs.width = Math.floor(window.innerWidth * dpr);
+    cvs.height = Math.floor(window.innerHeight * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function celebrate() {
+    resizeCanvas();
+    var colors = ["#E8C57A", "#65E0C2", "#F4F1E8", "#C9A45C", "#9FE8D6"];
+    var W = window.innerWidth, H = window.innerHeight;
+    parts = [];
+    for (var i = 0; i < 130; i++) {
+      parts.push({
+        x: W * (0.2 + Math.random() * 0.6),
+        y: H * (0.28 + Math.random() * 0.12),
+        vx: (Math.random() - 0.5) * 7.5,
+        vy: -Math.random() * 9 - 3.5,
+        w: 4 + Math.random() * 6,
+        h: 7 + Math.random() * 9,
+        rot: Math.random() * Math.PI,
+        vr: (Math.random() - 0.5) * 0.3,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        life: 0
+      });
+    }
+    if (navigator.vibrate) { navigator.vibrate([14, 40, 22]); }
+    if (raf) cancelAnimationFrame(raf);
+    var start = performance.now();
+    function frame(now) {
+      var t = now - start;
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      for (var i = 0; i < parts.length; i++) {
+        var p = parts[i];
+        p.vy += 0.28;
+        p.vx *= 0.995;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vr;
+        var fade = Math.max(0, 1 - t / 2600);
+        ctx.save();
+        ctx.globalAlpha = fade;
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      }
+      if (t < 2800) { raf = requestAnimationFrame(frame); }
+      else { ctx.clearRect(0, 0, window.innerWidth, window.innerHeight); raf = null; }
+    }
+    raf = requestAnimationFrame(frame);
+  }
+  window.addEventListener("resize", function () {
+    if (raf) resizeCanvas();
+  });
+
+  /* ── 시작 ─────────────────────────────────────────── */
+  renderPassport(null);
+  updateGate();
+
+  /* 미리보기: 결과 화면만 확인 (?preview=done) */
+  if (previewDone) {
+    showResult("홍길동", BADGES[0], false);
+    $("resultTitle").textContent = ROUND.n + "회차 도장을 찍었습니다";
+    $("resultWho").textContent = "홍길동님 · " + ROUND.full;
+  }
+})();
+</script>
+</body>
+</html>
