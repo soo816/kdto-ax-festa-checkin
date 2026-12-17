@@ -335,9 +335,10 @@
   "use strict";
 
   /* ── 연결 정보 (구글 폼) ─────────────────────────────── */
-  var FORM_ID = "1Qd6LDdXK2sDWTQl78FT_y0mtJjAGwzOlovyZbJlO_Oo";
+  /* 공개 응답 ID (viewform 주소의 /d/e/ 뒤 값). 편집용 ID와 다릅니다. */
+  var FORM_ID = "1FAIpQLSfF8MB9l-H6IP9sKHpYW6_Ot3QXtxK1Kt6cRaKD-uaHQ_761g";
   var FORM_ENDPOINT = "https://docs.google.com/forms/d/e/" + FORM_ID + "/formResponse";
-  var FORM_VIEW = "https://docs.google.com/forms/d/e/1FAIpQLSfF8MB9l-H6IP9sKHpYW6_Ot3QXtxK1Kt6cRaKD-uaHQ_761g/viewform";
+  var FORM_VIEW = FORM_ENDPOINT.replace("/formResponse", "/viewform");
   var ENTRY = {
     name: "entry.1980898786",
     email: "entry.1057464641",
@@ -582,22 +583,14 @@
     postToForm(payload).then(function (ok) { done(ok); });
   });
 
-  /* 구글 폼으로 실제 전송 — 폼 자체처럼 창을 하나 열어 그 창으로 제출합니다 (iframe은 구글이 받지 않는 경우가 있어 창을 씁니다) */
+  /* 구글 폼으로 실제 전송 — 숨은 iframe을 대상으로 폼 POST (폼 자체가 보내는 방식) */
   function postToForm(payload) {
     return new Promise(function (resolve) {
       var sink = $("kdtosink");
-      var win = null;
-      try {
-        win = window.open("", "kdto_checkin_sink", "width=430,height=560,menubar=no,toolbar=no,location=yes,status=no,resizable=yes,scrollbars=yes");
-      } catch (e) { win = null; }
-      if (win) {
-        try { win.document.write("<!doctype html><meta charset='utf-8'><title>출석 전송 중</title><body style='margin:0;background:#0A2540;color:#E8C57A;font-family:sans-serif;display:grid;place-items:center;height:100vh;font-size:14px'>출석을 보내는 중입니다…</body>"); } catch (e) {}
-      }
-
       var f = document.createElement("form");
       f.method = "POST";
       f.action = FORM_ENDPOINT;
-      f.target = win ? "kdto_checkin_sink" : "kdtosink";
+      f.target = "kdtosink";
       f.acceptCharset = "UTF-8";
       f.style.display = "none";
       function add(n, v) {
@@ -623,7 +616,7 @@
         }, 4000);
         resolve(ok);
       }
-      if (!win && sink) {
+      if (sink) {
         sink.addEventListener("load", function () {
           setTimeout(function () { finish(true); }, 250);
         }, { once: true });
@@ -634,11 +627,7 @@
         finish(false);
         return;
       }
-      /* 확인 창은 잠시 뒤 스스로 닫습니다 */
-      setTimeout(function () {
-        try { if (win && !win.closed) win.close(); } catch (e) {}
-        finish(true);
-      }, win ? 4200 : 5000);
+      setTimeout(function () { finish(true); }, 6000);
     });
   }
 
