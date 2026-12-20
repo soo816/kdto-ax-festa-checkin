@@ -269,9 +269,9 @@
   <section class="card passport" aria-labelledby="ppTitle">
     <span class="counter" id="counter">0 / 3</span>
     <h2 id="ppTitle">3일 릴레이 스탬프 여권</h2>
-    <p class="sub">회차마다 한 칸씩. 오늘 찍는 도장이 첫 칸입니다.</p>
+    <p class="sub" id="ppSub">회차마다 한 칸씩. 오늘 찍는 도장이 첫 칸입니다.</p>
     <div class="stamps" id="stamps"></div>
-    <p class="foot"><b>꿀팁</b><span>같은 폰으로 세 번 들어오면 스탬프가 그대로 쌓입니다.</span></p>
+    <p class="foot"><b>꿀팁</b><span>같은 폰·같은 브라우저로 세 번 들어오면 스탬프가 그대로 쌓입니다. 다른 기기에서 들어와도 같은 이메일로 제출하면 완주 확인은 이어집니다.</span></p>
   </section>
 
   <form class="card" id="attendance" novalidate>
@@ -364,10 +364,32 @@
         hint: "오늘 라이브에서 내 페이지가 인터넷 주소로 열린 그 순간을 떠올려 보세요. 파일을 올리면 바로 주소를 만들어 주는 서비스였습니다."
       }
     },
-    { n: 2, date: "2026-12-21", day: "12/21 (월)", title: "AI 콘텐츠", full: "AI 콘텐츠, 내 손으로 만들기",
-      quiz: null },
-    { n: 3, date: "2026-12-23", day: "12/23 (수)", title: "내 업무 AI 비서", full: "내 업무 AI 비서 만들기",
-      quiz: null }
+    { n: 2, date: "2026-12-21", day: "12/21 (월)", title: "AI 콘텐츠", full: "내 콘텐츠를 빛내는 AI 콘텐츠",
+      quiz: {
+        q: "AI로 노래를 만들 때, 가사를 다듬기 전에 먼저 정한 것은?",
+        opts: ["누구에게 들려줄 노래인지", "글꼴을 몇 포인트로 할지", "해시태그를 몇 개 붙일지"],
+        answer: 0,
+        code: "2회차-보는사람부터(퀴즈통과)",
+        hint: "오늘 실습실에서 맨 처음 고른 칸을 떠올려 보세요. ‘친구한테 들려주고 싶어’처럼 누구에게 들려줄지 먼저 정하면, 가사와 분위기가 그 사람에게 맞게 바뀝니다."
+      },
+      badges: [
+        { key: "editor", emoji: "🎨", title: "한 장을 세 채널로 바꾸는 편집자", line: "만들고, 다듬고, 내보내는 순서를 아는 사람이 오래 갑니다.", tag: "MAKE IT" },
+        { key: "voicer", emoji: "📣", title: "콘텐츠에 목소리를 붙인 사람", line: "같은 재료도 누구에게 보여줄지 정하면 다르게 읽힙니다.", tag: "PUBLISH" }
+      ]
+    },
+    { n: 3, date: "2026-12-23", day: "12/23 (수)", title: "AI 비서", full: "내 일을 대신할 AI 비서 설계",
+      quiz: {
+        q: "오늘 AGENTS.md에 적는 세 칸은 무엇이었을까요?",
+        opts: ["역할 · 금지선 · 결과 형식", "이름 · 전화번호 · 주소", "글꼴 · 색상 · 로고"],
+        answer: 0,
+        code: "3회차-역할금지선결과형식(퀴즈통과)",
+        hint: "오늘 AGENTS.md의 세 칸은 ‘무엇을 맡는지’, ‘하지 않을 일’, ‘돌려받는 모양’이었습니다. 세 칸이 다 채워져야 지시서가 됩니다."
+      },
+      badges: [
+        { key: "delegator", emoji: "🗂", title: "일을 맡기는 기준을 가진 사람", line: "비서에게 일을 주려면, 먼저 내 일이 문서가 되어야 합니다.", tag: "DELEGATE" },
+        { key: "automator", emoji: "🤖", title: "반복을 넘겨준 설계자", line: "한 번 설명하고 여러 번 쓰이는 구조를 남겼습니다.", tag: "AUTOMATE" }
+      ]
+    }
   ];
 
   var BADGES = [
@@ -401,7 +423,7 @@
   }
 
   var params = new URLSearchParams(location.search);
-  var forceRound = Number(params.get("round"));
+  var forceRound = Number(params.get("round") || params.get("day"));
   var codeMode = params.get("mode") === "code";
   var previewDone = params.get("preview") === "done";
 
@@ -418,17 +440,23 @@
 
   var ROUND = pickRound();
   var state = loadState();
-  /* 리허설용: ?reset=1 로 이 브라우저의 스탬프 기록을 지웁니다 */
+  /* 리허설용: ?reset=1 로 이 브라우저의 스탬프 기록을 지웁니다 (회차 파라미터는 유지) */
   if (params.get("reset") === "1") {
     try { localStorage.removeItem(STORE_KEY); } catch (e) {}
     state = { stamped: [], badges: {} };
-    try { history.replaceState(null, "", location.pathname); } catch (e) {}
+    try {
+      var keep = new URLSearchParams(location.search);
+      keep.delete("reset");
+      var qs = keep.toString();
+      history.replaceState(null, "", location.pathname + (qs ? "?" + qs : ""));
+    } catch (e) {}
   }
   var passed = !ROUND.quiz;      /* 퀴즈 없는 회차는 코드 입력이 곧 인증 */
   var submitted = false;
 
   /* ── 헤더 · 여권 그리기 ─────────────────────────────── */
   $("chipText").textContent = ROUND.n + "회차 · " + ROUND.day.replace("(", "").replace(")", "") + " · " + ROUND.full;
+  $("ppSub").textContent = "회차마다 한 칸씩. 오늘 찍는 도장이 " + ROUND.n + "번째 칸입니다.";
 
   function renderPassport(justStamped) {
     var wrap = $("stamps");
@@ -579,7 +607,8 @@
     var done = function (ok) {
       state.stamped = state.stamped.filter(function (v) { return v !== ROUND.n; });
       state.stamped.push(ROUND.n);
-      var badge = BADGES[Math.floor(Math.random() * BADGES.length)];
+      var pool = (ROUND.badges && ROUND.badges.length) ? ROUND.badges : BADGES;
+      var badge = pool[Math.floor(Math.random() * pool.length)];
       state.badges[ROUND.n] = badge.key;
       saveState(state);
       renderPassport(ROUND.n);
